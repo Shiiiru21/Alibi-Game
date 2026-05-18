@@ -18,12 +18,15 @@ let wallTimers = {};
 
 // ─── DOM HELPERS ──────────────────────────────────────────────────────────────
 function showScreen(id) {
+  const screen = document.getElementById(id);
+  if (!screen) return;
   document.querySelectorAll('.game-screen').forEach(s => s.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
+  screen.classList.remove('hidden');
 }
 
 function flash(type) {
   const el = document.getElementById('flash-overlay');
+  if (!el) return;
   el.className = 'flash-overlay flash-' + type;
   el.classList.remove('hidden');
   setTimeout(() => el.classList.add('hidden'), 900);
@@ -32,39 +35,58 @@ function flash(type) {
 // ─── SOCKET EVENTS ────────────────────────────────────────────────────────────
 socket.on('already_answered', () => {
   hasAnswered = true;
-  document.getElementById('answer-form').classList.add('hidden');
-  document.getElementById('answer-submitted').classList.remove('hidden');
+  const formEl = document.getElementById('answer-form');
+  if (formEl) formEl.classList.add('hidden');
+  const submittedEl = document.getElementById('answer-submitted');
+  if (submittedEl) submittedEl.classList.remove('hidden');
 });
 
-// ─── SOCKET EVENTS ────────────────────────────────────────────────────────────
 socket.on('game_started', ({ title, accusation }) => {
   showScreen('screen-alibi');
-  document.getElementById('alibi-title').textContent = title;
-  document.getElementById('alibi-text').textContent = accusation;
+  const titleEl = document.getElementById('alibi-title');
+  if (titleEl) titleEl.textContent = title;
+  const textEl = document.getElementById('alibi-text');
+  if (textEl) textEl.textContent = accusation;
 });
 
 socket.on('question', ({ index, total, text }) => {
   hasAnswered = false;
   showScreen('screen-question');
 
-  document.getElementById('q-progress').textContent = `Question ${index + 1} / ${total}`;
-  document.getElementById('q-progress-fill').style.width = `${((index + 1) / total) * 100}%`;
-  document.getElementById('question-text').textContent = text;
-  document.getElementById('answer-input').value = '';
-  document.getElementById('answer-form').classList.remove('hidden');
-  document.getElementById('answer-submitted').classList.add('hidden');
-  document.getElementById('answer-input').focus();
+  // Sécurisation des éléments pour éviter le blocage si l'un d'eux manque dans le HTML
+  const progressEl = document.getElementById('q-progress');
+  if (progressEl) progressEl.textContent = `Question ${index + 1} / ${total}`;
+
+  const progressFillEl = document.getElementById('q-progress-fill');
+  if (progressFillEl) progressFillEl.style.width = `${((index + 1) / total) * 100}%`;
+
+  const qTextEl = document.getElementById('question-text');
+  if (qTextEl) qTextEl.textContent = text;
+
+  const inputEl = document.getElementById('answer-input');
+  if (inputEl) {
+    inputEl.value = '';
+    inputEl.focus();
+  }
+
+  const formEl = document.getElementById('answer-form');
+  if (formEl) formEl.classList.remove('hidden');
+
+  const submittedEl = document.getElementById('answer-submitted');
+  if (submittedEl) submittedEl.classList.add('hidden');
 
   // Build status chips
   const container = document.getElementById('players-status');
-  container.innerHTML = '';
-  allPlayers.forEach(p => {
-    const chip = document.createElement('div');
-    chip.className = 'status-chip';
-    chip.id = 'chip-' + p.id;
-    chip.innerHTML = `<div class="status-dot"></div> ${p.pseudo}`;
-    container.appendChild(chip);
-  });
+  if (container) {
+    container.innerHTML = '';
+    allPlayers.forEach(p => {
+      const chip = document.createElement('div');
+      chip.className = 'status-chip';
+      chip.id = 'chip-' + p.id;
+      chip.innerHTML = `<div class="status-dot"></div> ${p.pseudo}`;
+      container.appendChild(chip);
+    });
+  }
 });
 
 socket.on('player_answered', ({ playerId }) => {
@@ -93,6 +115,7 @@ socket.on('game_over', ({ scores, totalQuestions, players }) => {
 
   const scoresEl = document.getElementById('gameover-scores');
   const verdictEl = document.getElementById('gameover-verdict');
+  if (!scoresEl) return;
   scoresEl.innerHTML = '';
 
   if (myMode === 'duo') {
@@ -113,7 +136,7 @@ socket.on('game_over', ({ scores, totalQuestions, players }) => {
     else if (pct >= 70) verdict = '😅 Bel alibi, mais quelques failles… L\'inspecteur a des doutes.';
     else if (pct >= 40) verdict = '😬 Alibi fragile… L\'inspecteur vous a à l\'œil.';
     else verdict = '😱 Votre alibi s\'effondre ! Vous êtes condamnés à perpétuité.';
-    verdictEl.textContent = verdict;
+    if (verdictEl) verdictEl.textContent = verdict;
 
   } else {
     const winner = scores.A > scores.B ? 'Équipe A' : scores.B > scores.A ? 'Équipe B' : 'Égalité !';
@@ -126,9 +149,11 @@ socket.on('game_over', ({ scores, totalQuestions, players }) => {
         <span class="go-label">Équipe B</span>
         <span class="go-value team-b">${scores.B}</span>
       </div>`;
-    verdictEl.textContent = scores.A === scores.B
-      ? '🤝 Égalité parfaite ! Les deux équipes sont aussi coupables l\'une que l\'autre.'
-      : `🏆 ${winner} remporte l'interrogatoire avec le meilleur alibi !`;
+    if (verdictEl) {
+      verdictEl.textContent = scores.A === scores.B
+        ? '🤝 Égalité parfaite ! Les deux équipes sont aussi coupables l\'une que l\'autre.'
+        : `🏆 ${winner} remporte l'interrogatoire avec le meilleur alibi !`;
+    }
   }
 });
 
@@ -141,13 +166,18 @@ function handleDuoReveal({ match, answers, scores }) {
   flash(match ? 'green' : 'red');
 
   const header = document.getElementById('reveal-header');
-  header.className = 'reveal-header ' + (match ? 'correct' : 'wrong');
-  header.textContent = match ? '✅ Même réponse ! Alibi validé.' : '❌ Réponses différentes ! Alibi brisé.';
+  if (header) {
+    header.className = 'reveal-header ' + (match ? 'correct' : 'wrong');
+    header.textContent = match ? '✅ Même réponse ! Alibi validé.' : '❌ Réponses différentes ! Alibi brisé.';
+  }
 
   const cards = document.getElementById('reveal-duo');
+  if (!cards) return;
   cards.innerHTML = '';
   cards.classList.remove('hidden');
-  document.getElementById('reveal-team').classList.add('hidden');
+  
+  const teamSection = document.getElementById('reveal-team');
+  if (teamSection) teamSection.classList.add('hidden');
 
   Object.values(answers).forEach(({ pseudo, answer }) => {
     const card = document.createElement('div');
@@ -156,63 +186,70 @@ function handleDuoReveal({ match, answers, scores }) {
     cards.appendChild(card);
   });
 
-  // Score recap
-  document.getElementById('score-recap').innerHTML = `
-    <div class="score-item">
-      <span class="score-label">Score</span>
-      <span class="score-value" style="color:var(--green)">${scores.duo} bonne${scores.duo > 1 ? 's' : ''}</span>
-    </div>`;
+  const recapEl = document.getElementById('score-recap');
+  if (recapEl) {
+    recapEl.innerHTML = `
+      <div class="score-item">
+        <span class="score-label">Score</span>
+        <span class="score-value" style="color:var(--green)">${scores.duo} bonne${scores.duo > 1 ? 's' : ''}</span>
+      </div>`;
+  }
 }
 
 // ─── TEAM REVEAL ──────────────────────────────────────────────────────────────
 function handleTeamReveal({ matchA, matchB, answers, scores }) {
-  // Flash based on MY team
   const myMatch = myTeam === 'A' ? matchA : matchB;
   flash(myMatch ? 'green' : 'red');
 
   const header = document.getElementById('reveal-header');
-  document.getElementById('reveal-duo').classList.add('hidden');
-  document.getElementById('reveal-team').classList.remove('hidden');
+  const duoSection = document.getElementById('reveal-duo');
+  const teamSection = document.getElementById('reveal-team');
+  
+  if (duoSection) duoSection.classList.add('hidden');
+  if (teamSection) teamSection.classList.remove('hidden');
 
-  // Header text for both teams
   const parts = [];
-  if (matchA) parts.push('✅ Équipe A : alibi validé');
-  else parts.push('❌ Équipe A : alibi brisé');
-  if (matchB) parts.push('✅ Équipe B : alibi validé');
-  else parts.push('❌ Équipe B : alibi brisé');
+  parts.push(matchA ? '✅ Équipe A : alibi validé' : '❌ Équipe A : alibi brisé');
+  parts.push(matchB ? '✅ Équipe B : alibi validé' : '❌ Équipe B : alibi brisé');
 
   const bothMatch = matchA && matchB;
   const noneMatch = !matchA && !matchB;
-  header.className = 'reveal-header ' + (bothMatch ? 'correct' : noneMatch ? 'wrong' : '');
-  header.style.cssText = bothMatch ? '' : noneMatch ? '' : 'background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);color:#a5b4fc';
-  header.innerHTML = parts.join('<br/>');
+  
+  if (header) {
+    header.className = 'reveal-header ' + (bothMatch ? 'correct' : noneMatch ? 'wrong' : '');
+    if (!bothMatch && !noneMatch) {
+      header.style.cssText = 'background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);color:#a5b4fc';
+    }
+    header.innerHTML = parts.join('<br/>');
+  }
 
-  // Fill team cards
   const teamAPlayers = Object.values(answers).filter(a => a.team === 'A');
   const teamBPlayers = Object.values(answers).filter(a => a.team === 'B');
 
   fillTeamCards('team-a-cards', teamAPlayers, matchA);
   fillTeamCards('team-b-cards', teamBPlayers, matchB);
 
-  // Wall logic — opens if team answer is wrong, shows teammate answer for 15s
   handleWall('a', !matchA, teamAPlayers);
   handleWall('b', !matchB, teamBPlayers);
 
-  // Score recap
-  document.getElementById('score-recap').innerHTML = `
-    <div class="score-item">
-      <span class="score-label">Équipe A</span>
-      <span class="score-value team-a-score">${scores.A}</span>
-    </div>
-    <span style="color:var(--text-muted);font-size:1.2rem">·</span>
-    <div class="score-item">
-      <span class="score-label">Équipe B</span>
-      <span class="score-value team-b-score">${scores.B}</span>
-    </div>`;
+  const recapEl = document.getElementById('score-recap');
+  if (recapEl) {
+    recapEl.innerHTML = `
+      <div class="score-item">
+        <span class="score-label">Équipe A</span>
+        <span class="score-value team-a-score">${scores.A}</span>
+      </div>
+      <span style="color:var(--text-muted);font-size:1.2rem">·</span>
+      <div class="score-item">
+        <span class="score-label">Équipe B</span>
+        <span class="score-value team-b-score">${scores.B}</span>
+      </div>`;
+  }
 }
 
 function fillTeamCards(containerId, players, match) {
   const el = document.getElementById(containerId);
+  if (!el) return;
   el.innerHTML = '';
   players.forEach(({ pseudo, answer }) => {
     const card = document.createElement('div');
@@ -225,7 +262,7 @@ function fillTeamCards(containerId, players, match) {
 function handleWall(team, isWrong, players) {
   const wallEl = document.getElementById('wall-' + team);
   const wallContent = document.getElementById('wall-' + team + '-content');
-  if (!wallEl) return;
+  if (!wallEl || !wallContent) return;
 
   clearTimeout(wallTimers[team]);
 
@@ -234,7 +271,6 @@ function handleWall(team, isWrong, players) {
     return;
   }
 
-  // Find MY teammate's answer (not mine)
   const teammate = players.find(p => p.pseudo !== myPseudo);
   if (!teammate) return;
 
@@ -245,7 +281,6 @@ function handleWall(team, isWrong, players) {
 
   wallEl.classList.remove('hidden');
 
-  // Countdown
   let secs = 15;
   const timerEl = () => document.getElementById('wall-timer-' + team);
   const interval = setInterval(() => {
@@ -263,13 +298,17 @@ function handleWall(team, isWrong, players) {
 // ─── SUBMIT ANSWER ────────────────────────────────────────────────────────────
 window.submitAnswer = function () {
   if (hasAnswered) return;
-  const answer = document.getElementById('answer-input').value.trim();
+  const inputEl = document.getElementById('answer-input');
+  const answer = inputEl ? inputEl.value.trim() : '';
   if (!answer) return;
 
   hasAnswered = true;
   socket.emit('submit_answer', { answer });
-  document.getElementById('answer-form').classList.add('hidden');
-  document.getElementById('answer-submitted').classList.remove('hidden');
+  
+  const formEl = document.getElementById('answer-form');
+  if (formEl) formEl.classList.add('hidden');
+  const submittedEl = document.getElementById('answer-submitted');
+  if (submittedEl) submittedEl.classList.remove('hidden');
 };
 
 // Submit on Ctrl+Enter
