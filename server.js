@@ -9,6 +9,11 @@ const io = new Server(httpServer, { cors: { origin: '*' } });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Renvoie le fichier index.html quand on arrive sur la racine du site
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 // ─── SCÉNARIOS ────────────────────────────────────────────────────────────────
 const SCENARIOS = [
   {
@@ -90,7 +95,7 @@ const SCENARIOS = [
 
       moyen: `Vous êtes accusés d'avoir délibérément empoisonné Lord Archibald Figueroa lors d'un dîner privé organisé au Manoir des Roses le vendredi 30 octobre. Vous étiez les deux seules personnes à avoir servi le Lord en boissons ce soir-là, selon les cinq autres convives présents. L'autopsie a révélé la présence d'aconitine — une substance toxique extraite d'une plante connue sous le nom de "casque de Jupiter" — dans le verre de whisky du défunt. Le Lord est décédé à 22h34 dans d'atroces souffrances. Votre connaissance avérée de la botanique et un achat récent de semences d'aconit ont retenu l'attention des enquêteurs.`,
 
-      grand: `Vous êtes accusés d'avoir prémédité et commis l'assassinat de Lord Archibald Montague Figueroa, 72 ans, riche propriétaire terrien britannique et philanthrope, lors d'un dîner privé organisé au Manoir des Roses, en Normandie, le vendredi 30 octobre au soir. La victime est décédée à 22h34, dans d'atroces convulsions, sous les yeux horrifiés de sept témoins. L'autopsie pratiquée le lendemain par le médecin légiste du tribunal de Rouen a formellement établi la cause du décès : empoisonnement à l'aconitine, substance alkaline extraite de l'aconit napel — plante communément appelée "casque de Jupiter" ou "tue-loup". L'aconitine est indétectable au goût et à l'odorat, et agit en moins de 45 minutes après ingestion. Elle a été introduite dans le verre de Talisker 18 ans que vous avez servi au Lord à 21h52. Les cinq autres convives confirment unanimement que vous êtes les seules personnes à avoir touché les verres et la carafe ce soir-là. Une recherche dans vos historiques de navigation révèle des consultations répétées sur les "plantes vénéneuses à extraction facile" et des achats en ligne de semences d'aconit effectués 6 semaines avant le drame. Par ailleurs, vous êtes désignés comme principaux bénéficiaires du testament du Lord, rédigé seulement 3 semaines avant sa mort et dont il n'avait informé personne. Vous êtes poursuivis pour assassinat avec préméditation par empoisonnement, crime passible de la réclusion criminelle à perpétuité.`
+      grand: `Vous êtes accusés d'avoir prémédité et commis l'assassinat de Lord Archibald Montague Figueroa, 72 ans, riche propriétaire terrien britannique et philanthrope, lors d'un dîner privé organisé au Manoir des Roses, en Normandie, le vendredi 30 octobre au soir. La victime est décédée à 22h34, dans d'atroces convulsions, sous les yeux horrifiés de sept témoins. L'autopsie pratiquée le lendemain par le médecin légiste du tribunal de Rouen a formellement établi la cause du décès : empoisonnement à l'aconitine, substance alkaline extraite de l'aconit napel — plante communément appelée "casque de Jupiter" ou "tue-loup". L'aconitine est indétectable au goût et à l'odorat, et agit en moins de 45 minutes après ingestion. Elle a été introduite dans le verre de Talisker 18 ans que vous avez servi au Lord à 21h52. Les billets des cinq autres convives confirment unanimement que vous êtes les seules personnes à avoir touché les verres et la carafe ce soir-là. Une recherche dans vos historiques de navigation reveals des consultations répétées sur les "plantes vénéneuses à extraction facile" et des achats en ligne de semences d'aconit effectués 6 semaines avant le drame. Par ailleurs, vous êtes désignés comme principaux bénéficiaires du testament du Lord, rédigé seulement 3 semaines avant sa mort et dont il n'avait informé personne. Vous êtes poursuivis pour assassinat avec préméditation par empoisonnement, crime passible de la réclusion criminelle à perpétuité.`
     },
     questions: [
       "Pourquoi avez-vous servi le Lord en premier ?",
