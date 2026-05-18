@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ALIBI — Jeu d'interrogatoire</title>
+<meta name="description" content="Construisez un alibi parfait avec votre partenaire — sans communiquer !"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="tape-overlay tape-overlay-1">CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE ///</div>
+<div class="tape-overlay tape-overlay-2">CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE /// CRIME SCENE ///</div>
+<div class="fingerprint-bg bg-left"></div>
+<div class="fingerprint-bg bg-right"></div>
+<div class="noise"></div>
+<div id="flash-overlay" class="flash-overlay hidden"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION LOBBY
+════════════════════════════════════════════════════════ -->
+<div id="section-lobby" class="hero">
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-text">ALIBI</span>
+    </div>
+    <p class="logo-tagline">Jeu d'interrogatoire multijoueur</p>
+  </header>
+
+  <main class="landing-main">
+
+    <!-- STEP 1 : Pseudo -->
+    <section id="step-pseudo" class="card glass">
+      <div class="card-header">
+        <span class="step-num">01</span>
+        <h2>Votre identité</h2>
+      </div>
+      <p class="hint">Entrez le pseudo sous lequel vous comparaîtrez devant l'inspecteur.</p>
+      <div class="input-group">
+        <input type="text" id="pseudo-input" maxlength="20" placeholder="Votre pseudo…" autocomplete="off"/>
+        <button class="btn btn-primary" onclick="confirmPseudo()">Continuer →</button>
+      </div>
+      <p id="pseudo-error" class="field-error"></p>
+    </section>
+
+    <!-- STEP 2 : Create or Join -->
+    <section id="step-action" class="card glass hidden">
+      <div class="card-header">
+        <span class="step-num">02</span>
+        <h2>Créer ou Rejoindre</h2>
+      </div>
+      <div class="two-cols">
+        <div class="action-panel">
+          <h3>🎲 Créer une partie</h3>
+          <p class="hint">Vous serez l'hôte. Configurez la partie puis partagez le code.</p>
+
+          <!-- Mode -->
+          <p class="option-label">Mode de jeu</p>
+          <div class="mode-selector">
+            <label class="mode-card selected" id="label-duo">
+              <input type="radio" name="mode" value="duo" checked/>
+              <span class="mode-icon">👥</span>
+              <span class="mode-name">Duo</span>
+              <span class="mode-desc">2 joueurs</span>
+            </label>
+            <label class="mode-card" id="label-team">
+              <input type="radio" name="mode" value="team"/>
+              <span class="mode-icon">⚔️</span>
+              <span class="mode-name">Équipe</span>
+              <span class="mode-desc">4 joueurs · 2 équipes</span>
+            </label>
+          </div>
+
+          <!-- Taille alibi -->
+          <p class="option-label">Taille de l'alibi</p>
+          <div class="size-selector">
+            <label class="size-card" id="size-petit">
+              <input type="radio" name="alibi-size" value="petit"/>
+              <span class="size-icon">📄</span>
+              <span class="size-name">Petit</span>
+              <span class="size-desc">~5 lignes</span>
+            </label>
+            <label class="size-card selected" id="size-moyen">
+              <input type="radio" name="alibi-size" value="moyen" checked/>
+              <span class="size-icon">📋</span>
+              <span class="size-name">Moyen</span>
+              <span class="size-desc">~9 lignes</span>
+            </label>
+            <label class="size-card" id="size-grand">
+              <input type="radio" name="alibi-size" value="grand"/>
+              <span class="size-icon">📚</span>
+              <span class="size-name">Grand</span>
+              <span class="size-desc">~13 lignes</span>
+            </label>
+          </div>
+
+          <!-- Chrono de lecture -->
+          <p class="option-label">⏱️ Temps pour lire l'alibi</p>
+          <div class="timer-selector" id="timer-selector">
+            <button class="timer-pill" data-secs="60" onclick="selectTimer(this)">1 min</button>
+            <button class="timer-pill" data-secs="120" onclick="selectTimer(this)">2 min</button>
+            <button class="timer-pill active" data-secs="300" onclick="selectTimer(this)">5 min</button>
+            <button class="timer-pill" data-secs="600" onclick="selectTimer(this)">10 min</button>
+            <button class="timer-pill" data-secs="900" onclick="selectTimer(this)">15 min</button>
+            <button class="timer-pill" data-secs="1200" onclick="selectTimer(this)">20 min</button>
+          </div>
+
+          <button class="btn btn-primary full-width" style="margin-top:.5rem" onclick="createRoom()">Créer la partie</button>
+        </div>
+        <div class="divider-v"><span>OU</span></div>
+        <div class="action-panel">
+          <h3>🔑 Rejoindre une partie</h3>
+          <p class="hint">Entrez le code à 4 lettres donné par l'hôte.</p>
+          <div class="input-group vertical">
+            <input type="text" id="code-input" maxlength="4" placeholder="Code…" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;font-size:1.4rem;text-align:center;"/>
+            <button class="btn btn-secondary full-width" onclick="joinRoom()">Rejoindre</button>
+          </div>
+          <p id="join-error" class="field-error"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 : Lobby -->
+    <section id="step-lobby" class="card glass hidden">
+      <div class="card-header">
+        <span class="step-num">03</span>
+        <h2>Salle d'attente</h2>
+      </div>
+      <div class="lobby-code-display">
+        <p class="hint">Code de la partie — partagez-le !</p>
+        <div class="big-code" id="lobby-code">----</div>
+        <button class="btn btn-ghost btn-sm" onclick="copyCode()">📋 Copier le code</button>
+      </div>
+      <div id="team-selector" class="team-selector hidden">
+        <p class="hint">Choisissez votre équipe :</p>
+        <div class="team-btns">
+          <button class="btn-team-a" id="btn-team-a" onclick="chooseTeam('A')">⚔️ Équipe A</button>
+          <button class="btn-team-b" id="btn-team-b" onclick="chooseTeam('B')">⚔️ Équipe B</button>
+        </div>
+      </div>
+      <div class="players-list" id="players-list"></div>
+      <p id="start-error" class="field-error"></p>
+      <button id="btn-start" class="btn btn-primary full-width hidden" onclick="startGame()">🚀 Lancer la partie</button>
+      <p id="waiting-msg" class="waiting-msg">En attente des autres joueurs…</p>
+    </section>
+
+  </main>
+  <footer class="site-footer"></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION JEU (même page, même socket)
+════════════════════════════════════════════════════════ -->
+<div id="section-game" class="game-root hidden">
+
+  <!-- HUD -->
+  <div id="game-hud" class="game-hud hidden">
+    <span id="hud-scenario" class="hud-scenario"></span>
+    <span id="hud-score" class="hud-score"></span>
+  </div>
+
+  <!-- ░░ ALIBI ░░ -->
+  <div id="screen-alibi" class="game-screen hidden">
+    <div class="alibi-container glass">
+      <p class="screen-label">⚠️ ACCUSATION</p>
+      <h1 id="alibi-title" class="alibi-title"></h1>
+      <p id="alibi-text" class="alibi-text"></p>
+      <div class="countdown-bar"><div id="countdown-fill" class="countdown-fill"></div></div>
+      <p class="hint">Mémorisez bien — l'interrogatoire commence dans quelques secondes…</p>
+    </div>
+  </div>
+
+  <!-- ░░ QUESTION ░░ -->
+  <div id="screen-question" class="game-screen hidden">
+    <div class="question-container">
+      <div class="question-meta">
+        <span class="q-progress" id="q-progress">Question 1 / 6</span>
+        <div class="q-progress-bar"><div id="q-progress-fill" class="q-progress-fill"></div></div>
+      </div>
+      <div class="inspector-box glass">
+        <div class="inspector-avatar">🕵️</div>
+        <p class="inspector-label">L'INSPECTEUR</p>
+        <h2 id="question-text" class="question-text"></h2>
+      </div>
+      <div id="players-status" class="players-status"></div>
+      <div id="answer-form" class="answer-form glass">
+        <textarea id="answer-input" placeholder="Votre réponse…" maxlength="200" rows="3"></textarea>
+        <button id="btn-submit" class="btn btn-primary full-width" onclick="submitAnswer()">Soumettre ma réponse 🔒</button>
+        <p class="hint" style="margin-top:.4rem">L'orthographe ne compte pas — soyez précis sur le fond ! (Ctrl+Entrée)</p>
+      </div>
+      <div id="answer-submitted" class="answer-submitted hidden">
+        <div class="spinner"></div>
+        <p>Réponse envoyée… En attente des autres joueurs</p>
+      </div>
+      <!-- VUE SPECTATEUR -->
+      <div id="spectator-view" class="spectator-view hidden">
+        <div class="spectator-header">
+          <span class="spectator-icon">👁️</span>
+          <p id="spectator-label">L'équipe répond…</p>
+        </div>
+        <div id="spectator-answers" class="spectator-answers"></div>
+        <p class="hint" style="margin-top:.8rem">Regardez les réponses — votre tour arrive bientôt !</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ TRANSITION ÉQUIPE ░░ -->
+  <div id="screen-team-switch" class="game-screen hidden">
+    <div class="team-switch-card glass">
+      <div class="switch-icon">🔄</div>
+      <p class="screen-label">CHANGEMENT DE TOUR</p>
+      <h2 id="team-switch-msg"></h2>
+      <p class="hint">Préparez-vous…</p>
+    </div>
+  </div>
+
+  <!-- ░░ RÉVÉLATION ░░ -->
+  <div id="screen-reveal" class="game-screen hidden">
+    <div class="reveal-container">
+      <div id="reveal-header" class="reveal-header"></div>
+      <!-- DUO -->
+      <div id="reveal-duo" class="reveal-cards hidden"></div>
+      <!-- TEAM -->
+      <div id="reveal-team" class="reveal-team-grid hidden">
+        <div class="team-reveal-section">
+          <h3 class="team-title team-a-title">⚔️ Équipe A</h3>
+          <div class="reveal-cards" id="team-a-cards"></div>
+          <div id="wall-a" class="wall-panel hidden"><div class="wall-content" id="wall-a-content"></div></div>
+        </div>
+        <div class="team-divider"></div>
+        <div class="team-reveal-section">
+          <h3 class="team-title team-b-title">⚔️ Équipe B</h3>
+          <div class="reveal-cards" id="team-b-cards"></div>
+          <div id="wall-b" class="wall-panel hidden"><div class="wall-content" id="wall-b-content"></div></div>
+        </div>
+      </div>
+      <div class="score-recap glass" id="score-recap"></div>
+    </div>
+  </div>
+
+  <!-- ░░ GAME OVER ░░ -->
+  <div id="screen-gameover" class="game-screen hidden">
+    <div class="gameover-container glass">
+      <div class="trophy">🏆</div>
+      <h1 class="gameover-title">Fin de l'interrogatoire</h1>
+      <div id="gameover-scores" class="gameover-scores"></div>
+      <div id="gameover-verdict" class="gameover-verdict"></div>
+      <button class="btn btn-primary" onclick="backToLobby()">Rejouer</button>
+    </div>
+  </div>
+
+</div><!-- /section-game -->
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const socket = io();
+let myPseudo = '';
+let myRoomCode = '';
+let myMode = '';
+let myTeam = null;
+let isHost = false;
+let allPlayers = [];
+let hasAnswered = false;
+let wallTimers = {};
+
+// ─── UI HELPERS ───────────────────────────────────────────────────────────────
+function show(id) { document.getElementById(id).classList.remove('hidden'); }
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+function err(id, msg) { document.getElementById(id).textContent = msg; }
+
+function showGameScreen(id) {
+  ['screen-alibi','screen-question','screen-reveal','screen-gameover','screen-team-switch']
+    .forEach(s => hide(s));
+  show(id);
+}
+
+function flash(type) {
+  const el = document.getElementById('flash-overlay');
+  el.className = 'flash-overlay flash-' + type;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 900);
+}
+
+// ─── LOBBY ────────────────────────────────────────────────────────────────────
+document.getElementById('pseudo-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmPseudo();
+});
+document.querySelectorAll('input[name="mode"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+    r.closest('.mode-card').classList.add('selected');
+  });
+});
+
+function confirmPseudo() {
+  const v = document.getElementById('pseudo-input').value.trim();
+  if (!v) return err('pseudo-error', 'Veuillez entrer un pseudo.');
+  myPseudo = v;
+  hide('step-pseudo'); show('step-action');
+}
+
+let selectedTimer = 300; // secondes, défaut 5 min
+
+function selectTimer(btn) {
+  document.querySelectorAll('.timer-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedTimer = parseInt(btn.dataset.secs);
+}
+
+document.querySelectorAll('input[name="alibi-size"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.querySelectorAll('.size-card').forEach(c => c.classList.remove('selected'));
+    r.closest('.size-card').classList.add('selected');
+  });
+});
+
+function createRoom() {
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const alibiSize = document.querySelector('input[name="alibi-size"]:checked').value;
+  const readTimer = selectedTimer;
+  myMode = mode;
+  socket.emit('create_room', { pseudo: myPseudo, mode, alibiSize, readTimer });
+}
+
+function joinRoom() {
+  const code = document.getElementById('code-input').value.trim().toUpperCase();
+  if (code.length !== 4) return err('join-error', 'Le code doit faire 4 caractères.');
+  err('join-error', '');
+  socket.emit('join_room', { pseudo: myPseudo, code });
+}
+
+function copyCode() {
+  navigator.clipboard.writeText(myRoomCode).catch(() => {});
+  const btn = document.querySelector('.btn-ghost');
+  btn.textContent = '✅ Copié !';
+  setTimeout(() => btn.textContent = '📋 Copier le code', 2000);
+}
+
+function chooseTeam(team) {
+  myTeam = team;
+  socket.emit('assign_team', { team });
+  document.getElementById('btn-team-a').classList.toggle('active', team === 'A');
+  document.getElementById('btn-team-b').classList.toggle('active', team === 'B');
+}
+
+function startGame() {
+  err('start-error', '');
+  socket.emit('start_game');
+}
+
+function backToLobby() {
+  hide('section-game');
+  show('section-lobby');
+  // Reset to step-lobby hidden, go back to step-pseudo
+  ['step-pseudo','step-action','step-lobby'].forEach(hide);
+  show('step-pseudo');
+  document.getElementById('pseudo-input').value = '';
+  myPseudo = ''; myRoomCode = ''; myMode = ''; myTeam = null; isHost = false;
+}
+
+function renderPlayers(players, mode, host) {
+  const el = document.getElementById('players-list');
+  el.innerHTML = '';
+  players.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'player-chip';
+    const teamB = (mode === 'team' && p.team) ? `<span class="team-badge team-${p.team.toLowerCase()}">${p.team}</span>` : '';
+    const hostB = p.id === host ? '<span class="host-badge">Hôte</span>' : '';
+    div.innerHTML = `<span class="player-avatar">${p.pseudo[0].toUpperCase()}</span><span class="player-name">${p.pseudo}</span>${teamB}${hostB}`;
+    el.appendChild(div);
+  });
+}
+
+// ─── SOCKET — LOBBY ───────────────────────────────────────────────────────────
+socket.on('room_created', ({ code, mode }) => {
+  myRoomCode = code; myMode = mode; isHost = true;
+  hide('step-action'); show('step-lobby');
+  document.getElementById('lobby-code').textContent = code;
+  if (mode === 'team') show('team-selector');
+});
+
+socket.on('room_joined', ({ code, mode }) => {
+  myRoomCode = code; myMode = mode;
+  hide('step-action'); show('step-lobby');
+  document.getElementById('lobby-code').textContent = code;
+  if (mode === 'team') show('team-selector');
+});
+
+socket.on('join_error', msg => err('join-error', msg));
+socket.on('start_error', msg => err('start-error', msg));
+
+socket.on('room_update', ({ players, mode, host }) => {
+  allPlayers = players;
+  const me = players.find(p => p.pseudo === myPseudo);
+  if (me) myTeam = me.team;
+  renderPlayers(players, mode, host);
+  const max = mode === 'duo' ? 2 : 4;
+  const ready = mode === 'duo'
+    ? players.length === 2
+    : players.filter(p=>p.team==='A').length===2 && players.filter(p=>p.team==='B').length===2;
+
+  if (isHost && socket.id === host && ready) {
+    show('btn-start'); hide('waiting-msg');
+  } else {
+    hide('btn-start'); show('waiting-msg');
+  }
+});
+
+socket.on('player_left', ({ pseudo }) => {
+  console.warn(pseudo + ' a quitté');
+});
+
+// ─── SOCKET — JEU ─────────────────────────────────────────────────────────────
+socket.on('game_started', ({ title, accusation, readTimer, questionCount }) => {
+  hide('section-lobby');
+  show('section-game');
+  show('game-hud');
+  document.getElementById('hud-scenario').textContent = title;
+
+  showGameScreen('screen-alibi');
+  document.getElementById('alibi-title').textContent = title;
+  document.getElementById('alibi-text').textContent = accusation;
+
+  // Countdown bar adapté au chrono réel
+  const fill = document.getElementById('countdown-fill');
+  const hint = document.querySelector('#screen-alibi .hint');
+  const mins = Math.round(readTimer / 60);
+  hint.textContent = `Mémorisez bien — l'interrogatoire commence dans ${mins} minute${mins>1?'s':''}…`;
+
+  fill.style.animation = 'none';
+  fill.getBoundingClientRect();
+  fill.style.animationDuration = readTimer + 's';
+  fill.style.animation = `countdown ${readTimer}s linear forwards`;
+
+  // Affiche un compte à rebours en temps réel dans le HUD
+  let remaining = readTimer;
+  const hudScore = document.getElementById('hud-score');
+  hudScore.textContent = formatTime(remaining);
+  const cdInterval = setInterval(() => {
+    remaining--;
+    hudScore.textContent = formatTime(remaining);
+    if (remaining <= 0) clearInterval(cdInterval);
+  }, 1000);
+});
+
+function formatTime(secs) {
+  const m = Math.floor(secs / 60).toString().padStart(2,'0');
+  const s = (secs % 60).toString().padStart(2,'0');
+  return `⏱️ ${m}:${s}`;
+}
+
+socket.on('question', ({ index, total, text, canAnswer, activeTeam }) => {
+  hasAnswered = false;
+  showGameScreen('screen-question');
+  document.getElementById('q-progress').textContent = `Question ${index + 1} / ${total}`;
+  document.getElementById('q-progress-fill').style.width = `${((index+1)/total)*100}%`;
+  document.getElementById('question-text').textContent = text;
+  document.getElementById('answer-input').value = '';
+
+  if (canAnswer) {
+    show('answer-form'); hide('answer-submitted'); hide('spectator-view');
+    setTimeout(() => document.getElementById('answer-input').focus(), 100);
+  } else {
+    hide('answer-form'); hide('answer-submitted'); show('spectator-view');
+    document.getElementById('spectator-label').textContent = `Équipe ${activeTeam} répond — vous observez`;
+    document.getElementById('spectator-answers').innerHTML = '';
+  }
+
+  const container = document.getElementById('players-status');
+  container.innerHTML = '';
+  allPlayers.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'status-chip';
+    chip.id = 'chip-' + p.id;
+    chip.innerHTML = `<div class="status-dot"></div>${p.pseudo}`;
+    container.appendChild(chip);
+  });
+});
+
+socket.on('live_answer', ({ pseudo, answer }) => {
+  const box = document.getElementById('spectator-answers');
+  if (!box) return;
+  const d = document.createElement('div');
+  d.className = 'live-answer-card';
+  d.innerHTML = `<span class="la-pseudo">${pseudo.toUpperCase()}</span><span class="la-answer">${answer}</span>`;
+  box.appendChild(d);
+});
+
+socket.on('team_switch', ({ nextTeam, title }) => {
+  showGameScreen('screen-team-switch');
+  document.getElementById('team-switch-msg').innerHTML =
+    `C'est au tour de <span class="team-${nextTeam.toLowerCase()}-label">Équipe ${nextTeam}</span> !<br><small>${title}</small>`;
+  document.getElementById('hud-score').textContent = '';
+});
+
+socket.on('player_answered', ({ playerId }) => {
+  const chip = document.getElementById('chip-' + playerId);
+  if (chip) chip.classList.add('answered');
+});
+
+socket.on('already_answered', () => {
+  hasAnswered = true;
+  hide('answer-form'); show('answer-submitted');
+});
+
+socket.on('answer_result', (data) => {
+  showGameScreen('screen-reveal');
+  if (data.mode === 'duo') handleDuoReveal(data);
+  else if (data.mode === 'team_seq') handleTeamSeqReveal(data);
+  else handleTeamReveal(data);
+});
+
+socket.on('team_error', msg => {
+  // Affiche l'erreur sous les boutons d'équipe
+  const el = document.getElementById('start-error');
+  if (el) { el.textContent = msg; setTimeout(() => el.textContent = '', 3000); }
+});
+
+socket.on('game_over', ({ scores, totalQuestions, players }) => {
+  showGameScreen('screen-gameover');
+  const scoresEl = document.getElementById('gameover-scores');
+  const verdictEl = document.getElementById('gameover-verdict');
+  scoresEl.innerHTML = '';
+
+  if (myMode === 'duo') {
+    const c = scores.duo;
+    scoresEl.innerHTML = `
+      <div class="gameover-score-block">
+        <span class="go-label">Bonnes réponses</span>
+        <span class="go-value" style="color:var(--green)">${c}</span>
+      </div>
+      <div class="gameover-score-block">
+        <span class="go-label">Total</span>
+        <span class="go-value" style="color:var(--text-muted)">${totalQuestions}</span>
+      </div>`;
+    const pct = Math.round((c/totalQuestions)*100);
+    verdictEl.textContent = pct===100 ? '🏆 Alibi parfait ! L\'inspecteur en pleure de rage.' :
+      pct>=70 ? '😅 Bel alibi, mais quelques failles détectées…' :
+      pct>=40 ? '😬 Alibi fragile. L\'inspecteur vous a à l\'œil.' :
+                '😱 Votre alibi s\'effondre ! Condamnés à perpétuité.';
+  } else {
+    const w = scores.A > scores.B ? 'Équipe A' : scores.B > scores.A ? 'Équipe B' : 'Égalité !';
+    scoresEl.innerHTML = `
+      <div class="gameover-score-block">
+        <span class="go-label">Équipe A</span>
+        <span class="go-value team-a">${scores.A}</span>
+      </div>
+      <div class="gameover-score-block">
+        <span class="go-label">Équipe B</span>
+        <span class="go-value team-b">${scores.B}</span>
+      </div>`;
+    verdictEl.textContent = scores.A === scores.B
+      ? '🤝 Égalité parfaite — les deux équipes sont aussi coupables !'
+      : `🏆 ${w} remporte l'interrogatoire avec le meilleur alibi !`;
+  }
+});
+
+// ─── DUO REVEAL ───────────────────────────────────────────────────────────────
+function handleDuoReveal({ match, answers, scores }) {
+  flash(match ? 'green' : 'red');
+  const hdr = document.getElementById('reveal-header');
+  hdr.className = 'reveal-header ' + (match ? 'correct' : 'wrong');
+  hdr.textContent = match ? '✅ Même réponse — alibi validé !' : '❌ Réponses différentes — alibi brisé !';
+
+  const cards = document.getElementById('reveal-duo');
+  cards.innerHTML = ''; cards.classList.remove('hidden');
+  hide('reveal-team');
+  Object.values(answers).forEach(({ pseudo, answer }) => {
+    const c = document.createElement('div');
+    c.className = 'answer-card ' + (match ? 'correct' : 'wrong');
+    c.innerHTML = `<div class="card-pseudo">${pseudo.toUpperCase()}</div><div class="card-answer">${answer || '<em>— aucune réponse —</em>'}</div>`;
+    cards.appendChild(c);
+  });
+  document.getElementById('score-recap').innerHTML = `
+    <div class="score-item"><span class="score-label">Score</span>
+    <span class="score-value" style="color:var(--green)">${scores.duo} / ${allPlayers.length > 0 ? '?' : '?'}</span></div>`;
+}
+
+// ─── TEAM REVEAL ──────────────────────────────────────────────────────────────
+function handleTeamReveal({ matchA, matchB, answers, scores }) {
+  const myMatch = myTeam === 'A' ? matchA : matchB;
+  flash(myMatch ? 'green' : 'red');
+
+  hide('reveal-duo'); show('reveal-team');
+  const hdr = document.getElementById('reveal-header');
+  const parts = [(matchA?'✅':'❌')+' Équipe A', (matchB?'✅':'❌')+' Équipe B'];
+  hdr.className = 'reveal-header ' + (matchA&&matchB ? 'correct' : !matchA&&!matchB ? 'wrong' : 'mixed');
+  hdr.innerHTML = parts.join(' &nbsp;·&nbsp; ');
+
+  const tA = Object.values(answers).filter(a=>a.team==='A');
+  const tB = Object.values(answers).filter(a=>a.team==='B');
+  fillTeamCards('team-a-cards', tA, matchA);
+  fillTeamCards('team-b-cards', tB, matchB);
+  handleWall('a', !matchA, tA);
+  handleWall('b', !matchB, tB);
+
+  document.getElementById('score-recap').innerHTML = `
+    <div class="score-item"><span class="score-label">Équipe A</span><span class="score-value team-a-score">${scores.A}</span></div>
+    <span style="color:var(--text-muted)">·</span>
+    <div class="score-item"><span class="score-label">Équipe B</span><span class="score-value team-b-score">${scores.B}</span></div>`;
+}
+
+function fillTeamCards(id, players, match) {
+  const el = document.getElementById(id); el.innerHTML = '';
+  players.forEach(({ pseudo, answer }) => {
+    const c = document.createElement('div');
+    c.className = 'answer-card ' + (match ? 'correct' : 'wrong');
+    c.innerHTML = `<div class="card-pseudo">${pseudo.toUpperCase()}</div><div class="card-answer">${answer || '<em>— aucune réponse —</em>'}</div>`;
+    el.appendChild(c);
+  });
+}
+
+// Révélation mode équipe séquentiel
+function handleTeamSeqReveal({ activeTeam, match, answers, scores }) {
+  flash(match ? 'green' : 'red');
+  hide('reveal-team'); show('reveal-duo');
+  const hdr = document.getElementById('reveal-header');
+  hdr.className = 'reveal-header ' + (match ? 'correct' : 'wrong');
+  hdr.textContent = `Équipe ${activeTeam} — ` + (match ? '✅ Alibi validé !' : '❌ Alibi brisé !');
+  const cards = document.getElementById('reveal-duo');
+  cards.innerHTML = '';
+  Object.values(answers).forEach(({ pseudo, answer }) => {
+    const c = document.createElement('div');
+    c.className = 'answer-card ' + (match ? 'correct' : 'wrong');
+    c.innerHTML = `<div class="card-pseudo">${pseudo.toUpperCase()}</div><div class="card-answer">${answer || '<em>—</em>'}</div>`;
+    cards.appendChild(c);
+  });
+  document.getElementById('score-recap').innerHTML = `
+    <div class="score-item"><span class="score-label">Eq.A</span><span class="score-value" style="color:var(--green)">${scores.A}</span></div>
+    <span style="color:var(--text-muted)">vs</span>
+    <div class="score-item"><span class="score-label">Eq.B</span><span class="score-value" style="color:var(--primary)">${scores.B}</span></div>`;
+}
+
+function handleWall(team, isWrong, players) {
+  const wallEl = document.getElementById('wall-' + team);
+  const wallContent = document.getElementById('wall-' + team + '-content');
+  clearTimeout(wallTimers[team]);
+  if (!isWrong || myTeam?.toLowerCase() !== team) { hide('wall-'+team); return; }
+  const teammate = players.find(p => p.pseudo !== myPseudo);
+  if (!teammate) return;
+
+  wallContent.innerHTML = `
+    <p class="wall-label">🧱 Le mur s'ouvre — réponse de votre coéquipier(ère)</p>
+    <div style="font-size:1.05rem;font-weight:700;margin:.4rem 0">${teammate.answer || '— aucune réponse —'}</div>
+    <p class="wall-timer" id="wall-timer-${team}">Se referme dans 15s…</p>`;
+  show('wall-'+team);
+
+  let secs = 15;
+  const iv = setInterval(() => {
+    secs--;
+    const t = document.getElementById('wall-timer-'+team);
+    if (t) t.textContent = `Se referme dans ${secs}s…`;
+    if (secs <= 0) clearInterval(iv);
+  }, 1000);
+  wallTimers[team] = setTimeout(() => { hide('wall-'+team); clearInterval(iv); }, 15000);
+}
+
+// ─── SUBMIT ───────────────────────────────────────────────────────────────────
+window.submitAnswer = function() {
+  if (hasAnswered) return;
+  const answer = document.getElementById('answer-input').value.trim();
+  if (!answer) return;
+  hasAnswered = true;
+  socket.emit('submit_answer', { answer });
+  hide('answer-form'); show('answer-submitted');
+};
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') window.submitAnswer();
+});
+</script>
+</body>
+</html>

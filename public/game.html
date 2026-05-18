@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ALIBI — En jeu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="noise"></div>
+
+<!-- FLASH OVERLAY -->
+<div id="flash-overlay" class="flash-overlay hidden"></div>
+
+<!-- GAME WRAPPER -->
+<div id="game-root" class="game-root">
+
+  <!-- ░░ SCREEN: ALIBI ░░ -->
+  <div id="screen-alibi" class="game-screen hidden">
+    <div class="alibi-container glass">
+      <p class="screen-label">⚠️ ACCUSATION</p>
+      <h1 id="alibi-title" class="alibi-title"></h1>
+      <p id="alibi-text" class="alibi-text"></p>
+      <div class="countdown-bar">
+        <div id="countdown-fill" class="countdown-fill"></div>
+      </div>
+      <p class="hint">Mémorisez bien — l'interrogatoire commence dans quelques secondes…</p>
+    </div>
+  </div>
+
+  <!-- ░░ SCREEN: QUESTION ░░ -->
+  <div id="screen-question" class="game-screen hidden">
+    <div class="question-container">
+      <div class="question-meta">
+        <span class="q-progress" id="q-progress">Question 1 / 6</span>
+        <div class="q-progress-bar"><div id="q-progress-fill" class="q-progress-fill"></div></div>
+      </div>
+      <div class="inspector-box glass">
+        <div class="inspector-avatar">🕵️</div>
+        <p class="inspector-label">L'INSPECTEUR</p>
+        <h2 id="question-text" class="question-text"></h2>
+      </div>
+
+      <!-- Answered indicator list -->
+      <div id="players-status" class="players-status"></div>
+
+      <!-- Answer form -->
+      <div id="answer-form" class="answer-form glass">
+        <textarea id="answer-input" placeholder="Votre réponse…" maxlength="200" rows="3"></textarea>
+        <button id="btn-submit" class="btn btn-primary full-width" onclick="submitAnswer()">
+          Soumettre ma réponse 🔒
+        </button>
+        <p class="hint" style="margin-top:.5rem;">L'orthographe ne compte pas — soyez précis sur le fond !</p>
+      </div>
+      <div id="answer-submitted" class="answer-submitted hidden">
+        <div class="spinner"></div>
+        <p>Réponse envoyée… En attente des autres joueurs</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ SCREEN: REVEAL ░░ -->
+  <div id="screen-reveal" class="game-screen hidden">
+    <div class="reveal-container">
+      <div id="reveal-header" class="reveal-header"></div>
+
+      <!-- DUO reveal -->
+      <div id="reveal-duo" class="reveal-cards hidden">
+      </div>
+
+      <!-- TEAM reveal -->
+      <div id="reveal-team" class="reveal-team-grid hidden">
+        <div class="team-reveal-section" id="team-a-reveal">
+          <h3 class="team-title team-a-title">⚔️ Équipe A</h3>
+          <div class="reveal-cards" id="team-a-cards"></div>
+          <div id="wall-a" class="wall-panel hidden">
+            <div class="wall-content" id="wall-a-content"></div>
+          </div>
+        </div>
+        <div class="team-divider"></div>
+        <div class="team-reveal-section" id="team-b-reveal">
+          <h3 class="team-title team-b-title">⚔️ Équipe B</h3>
+          <div class="reveal-cards" id="team-b-cards"></div>
+          <div id="wall-b" class="wall-panel hidden">
+            <div class="wall-content" id="wall-b-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-recap glass" id="score-recap"></div>
+    </div>
+  </div>
+
+  <!-- ░░ SCREEN: GAME OVER ░░ -->
+  <div id="screen-gameover" class="game-screen hidden">
+    <div class="gameover-container glass">
+      <div class="trophy">🏆</div>
+      <h1 class="gameover-title">Fin de l'interrogatoire</h1>
+      <div id="gameover-scores" class="gameover-scores"></div>
+      <div id="gameover-verdict" class="gameover-verdict"></div>
+      <button class="btn btn-primary" onclick="window.location.href='/'">Rejouer</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
